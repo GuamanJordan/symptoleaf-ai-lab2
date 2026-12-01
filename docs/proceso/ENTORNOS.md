@@ -16,7 +16,7 @@ Los cuatro tipos del taller se cubren con local, pruebas, preproducción y produ
 
 ## Equipo local
 
-Git, IDE con UTF-8, Python 3.12, Node 24 LTS o 22, npm >=10 y Java 21. Firebase CLI 15.37.0 se instala en node_modules con `npm ci`. Ver [instalación y ejecución](../../backend/README.md). No publicar nombres/correos de configuración privada en las capturas.
+Git, IDE con UTF-8, Python 3.12, Node 24 LTS desde 24.12.0, npm >=10 y Java 21. Firebase CLI 15.37.0 se instala en node_modules con `npm ci`. Ver [instalación y ejecución](../../backend/README.md). No publicar nombres/correos de configuración privada en las capturas.
 
 Auth Emulator escucha 127.0.0.1:9099; Firestore, 127.0.0.1:8080; UI, 127.0.0.1:4000; API, 127.0.0.1:8000. El ID compartido de los emuladores es demo-symptoleaf-g3. Son procesos locales, no bases cloud.
 

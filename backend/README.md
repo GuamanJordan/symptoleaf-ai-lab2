@@ -4,7 +4,7 @@ Backend FastAPI con configuración por ambiente, Firebase Emulator Suite y persi
 
 ## Instalar herramientas
 
-Requiere Python 3.12, Node 24 LTS (también se admite 22), npm 10 o superior, Java 21, Git y un IDE. La dependencia superstatic de Firebase CLI no admite Node 26; seleccionar Node 24 antes de ejecutar npm. `.nvmrc` documenta la versión mayor; si se utiliza un gestor compatible, ejecutar `nvm use 24`. No es obligatorio instalar un gestor de versiones.
+Requiere Python 3.12, Node 24 LTS desde 24.12.0, npm 10 o superior, Java 21, Git y un IDE. Las dependencias de Firebase usadas por las pruebas de reglas requieren como mínimo Node 24.12.0. Si usas nvm, ejecuta `nvm install` y `nvm use` desde la raíz para seleccionar el mínimo indicado en `.nvmrc`.
 
 Primero comprobar `python --version`, `node --version`, `npm --version`, `java -version`, `git --version` y `gh --version`. Buscar instalaciones existentes antes de instalar. Si falta Python, Node o Java, instalar la versión indicada desde su distribuidor oficial, preferiblemente para el usuario. Firebase CLI se instala localmente con npm, no requiere instalación global ni `firebase login` para los emuladores.
 

@@ -5,8 +5,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-if (![22, 24].includes(Number(process.versions.node.split('.')[0]))) {
-  console.error('Usa Node 24 LTS (o 22), compatible con las dependencias de Firebase CLI.');
+const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number);
+if (nodeMajor !== 24 || nodeMinor < 12) {
+  console.error('Usa Node 24 LTS desde 24.12.0, el mínimo de las dependencias de Firebase.');
   process.exit(1);
 }
 const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
