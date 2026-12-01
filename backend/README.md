@@ -80,7 +80,9 @@ Consultar [el contrato G1](../docs/proceso/avance1/CONTRATO_G1.md) y [los ambien
 
 ## Repositorio de diagnósticos e índices
 
-`FirestoreDiagnosticRepository` recibe la instancia Firebase de la aplicación. El servicio puede usar `run_transaction` para leer con `get_owned` y guardar con `save` en la misma transacción. La paginación consulta por UID y estado opcional en Firestore, aplica el orden descendente por fecha e ID y toma el siguiente cursor de la última fila de la página. Al continuar, el adaptador comprueba el UID y filtro del cursor y lee el documento de referencia para usar su fecha almacenada.
+`FirestoreDiagnosticRepository` recibe la instancia Firebase de la aplicación y una clave de firma inyectada. El servicio puede usar `run_transaction` para leer con `get_owned` y guardar con `save` en la misma transacción. La paginación consulta por UID y estado opcional en Firestore, aplica el orden descendente por fecha e ID y toma el siguiente cursor de la última fila de la página. El cursor liga el UUID de esa fila al UID y filtro mediante HMAC-SHA256. El adaptador comprueba el formato y la firma antes de leer el documento de referencia.
+
+Al conectar el repositorio en J4, cargar `CURSOR_SIGNING_KEY` como secreto de configuración. Usar un valor aleatorio de al menos 32 bytes y compartirlo entre los procesos del mismo ambiente para que puedan continuar la misma paginación. Pasar `settings.cursor_signing_key.get_secret_value()` como argumento `cursor_signing_key` del adaptador. Tras rotar la clave, el cliente debe volver a la primera página.
 
 Ejecutar `npm run verify` para comprobar la persistencia en el emulador. Los dos [índices compuestos](../firestore.indexes.json) cubren las variantes con y sin filtro de estado. Firestore incorpora `__name__` en la misma dirección que `created_at`. [Orden final de los índices](https://firebase.google.com/docs/firestore/query-data/index-overview#default_ordering_and_the__name___field)
 

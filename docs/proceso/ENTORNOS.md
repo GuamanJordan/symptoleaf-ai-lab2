@@ -31,6 +31,7 @@ Auth Emulator escucha 127.0.0.1:9099; Firestore, 127.0.0.1:8080; UI, 127.0.0.1:4
 | FIRESTORE_EMULATOR_HOST | Solo local/test | Host y puerto sin esquema |
 | FIREBASE_AUTH_EMULATOR_HOST | Solo local/test | Host y puerto sin esquema |
 | GOOGLE_APPLICATION_CREDENTIALS | Cloud, si procede | Ruta privada de credenciales; preferir ADC/identidad federada |
+| CURSOR_SIGNING_KEY | Ambientes con el repositorio activo | Secreto aleatorio de al menos 32 bytes. Usar la misma clave entre procesos de un ambiente. |
 
 El registro de IDs cloud está versionado en `config/firebase-projects.json` y permanece vacío hasta J3. Un mismo ID no puede representar dos ambientes. No usar sufijos de colección como sustituto de proyectos independientes.
 

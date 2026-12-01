@@ -1,4 +1,4 @@
-import base64
+import hmac
 import json
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -17,6 +17,7 @@ from app.repository.firestore_diagnostic import FirestoreDiagnosticRepository
 
 pytestmark = pytest.mark.emulator
 INITIAL_TIME = datetime(2026, 12, 1, 12, 0, 0, 345678, tzinfo=UTC)
+TEST_SIGNING_KEY = b"test" * 8
 
 
 @pytest.fixture
@@ -25,7 +26,7 @@ def store():
     with firebase_runtime(settings) as firebase_app:
         database = firestore.client(app=firebase_app)
         collection = database.collection("diagnostics")
-        repo = FirestoreDiagnosticRepository(firebase_app)
+        repo = FirestoreDiagnosticRepository(firebase_app, cursor_signing_key=TEST_SIGNING_KEY)
         owner_uid = f"owner-{uuid4().hex}"
         ids = []
 
@@ -118,14 +119,32 @@ def test_rejects_a_cursor_from_a_different_query_or_owner(store):
     with pytest.raises(InvalidDiagnosticCursor, match="no es válido"):
         repo.list_owned(owner, cursor="???")
 
-    # Cambiar el UID del token no cambia el propietario del documento de continuación.
-    forged = json.dumps(["otra-cuenta", "ACTIVO", page.items[0].id]).encode("utf-8")
+
+def test_rejects_modified_cursor_for_same_user_and_filter(store):
+    repo, _, owner, make = store
+    records = [repo.create(make()), repo.create(make())]
+    page = repo.list_owned(owner, DiagnosticStatus.ACTIVE, limit=1)
+    assert page.next_cursor is not None
+    _, signature = page.next_cursor.split(".")
+    different_id = next(record.id for record in records if record.id != page.items[0].id)
+    modified_cursor = f"{different_id}.{signature}"
+
     with pytest.raises(InvalidDiagnosticCursor, match="no corresponde"):
-        repo.list_owned(
-            "otra-cuenta",
-            DiagnosticStatus.ACTIVE,
-            cursor=base64.urlsafe_b64encode(forged).decode("ascii"),
-        )
+        repo.list_owned(owner, DiagnosticStatus.ACTIVE, cursor=modified_cursor)
+
+
+def test_rejects_signed_invalid_uuid_before_fetching_cursor_document(store, monkeypatch):
+    repo, _, owner, _ = store
+    invalid_id = "g0000000-0000-4000-8000-000000000001"
+    scope = json.dumps((owner, None, invalid_id), separators=(",", ":")).encode()
+    signature = hmac.digest(TEST_SIGNING_KEY, scope, "sha256").hex()
+
+    def unexpected_lookup(_id):
+        pytest.fail("Un cursor con UUID inválido no debe buscar su documento")
+
+    monkeypatch.setattr(repo, "_document", unexpected_lookup)
+    with pytest.raises(InvalidDiagnosticCursor, match="UUID"):
+        repo.list_owned(owner, cursor=f"{invalid_id}.{signature}")
 
 
 def test_default_page_size_and_limit_bounds(store):

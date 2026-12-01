@@ -5,9 +5,9 @@ import json
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, SecretBytes, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     firestore_emulator_host: str | None = None
     firebase_auth_emulator_host: str | None = None
     google_application_credentials: str | None = None
+    cursor_signing_key: Annotated[SecretBytes, Field(min_length=32)] | None = None
 
     @field_validator("firebase_project_id", "google_cloud_project")
     @classmethod

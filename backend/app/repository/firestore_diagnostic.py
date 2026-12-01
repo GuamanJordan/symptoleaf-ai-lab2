@@ -1,7 +1,8 @@
-import base64
+import hmac
 import json
 from collections.abc import Callable
 from typing import Any, cast
+from uuid import UUID
 
 from firebase_admin import App, firestore
 from google.cloud.firestore_v1 import DocumentReference, FieldFilter, Query, Transaction
@@ -41,25 +42,32 @@ def _diagnostic_from_document(id: str, data: dict[str, Any]) -> Diagnostic:
     )
 
 
-def _cursor_anchor(cursor: str, owner_uid: str, estado: DiagnosticStatus | None) -> str:
-    if not isinstance(cursor, str) or len(cursor) > 1024:
+def _cursor_signature(key: bytes, owner_uid: str, estado: DiagnosticStatus | None, id: str) -> str:
+    scope = json.dumps((owner_uid, estado, id), separators=(",", ":")).encode("utf-8")
+    return hmac.digest(key, scope, "sha256").hex()
+
+
+def _cursor_anchor(cursor: str, key: bytes, owner_uid: str, estado: DiagnosticStatus | None) -> str:
+    if not isinstance(cursor, str) or len(cursor) != 36 + 1 + 64:
         raise InvalidDiagnosticCursor("El cursor de diagnósticos no es válido")
+    id, _, signature = cursor.partition(".")
     try:
-        position = json.loads(base64.b64decode(cursor, altchars=b"-_", validate=True))
+        if str(UUID(id)) != id.lower():
+            raise ValueError
     except ValueError as exc:
-        raise InvalidDiagnosticCursor("El cursor de diagnósticos no es válido") from exc
-    if not isinstance(position, list) or len(position) != 3:
-        raise InvalidDiagnosticCursor("El cursor de diagnósticos no es válido")
-    cursor_uid, cursor_estado, id = position
-    if cursor_uid != owner_uid or cursor_estado != estado:
+        raise InvalidDiagnosticCursor("El UUID de referencia del cursor no es válido") from exc
+
+    expected = _cursor_signature(key, owner_uid, estado, id)
+    if not signature.isascii() or not hmac.compare_digest(signature, expected):
         raise InvalidDiagnosticCursor("El cursor no corresponde a la consulta de diagnósticos")
-    if not isinstance(id, str) or not id or "/" in id:
-        raise InvalidDiagnosticCursor("El cursor de diagnósticos no es válido")
     return id
 
 
 class FirestoreDiagnosticRepository(DiagnosticRepository):
-    def __init__(self, firebase_app: App):
+    def __init__(self, firebase_app: App, *, cursor_signing_key: bytes):
+        if len(cursor_signing_key) < 32:
+            raise ValueError("La clave para firmar cursores debe tener al menos 32 bytes")
+        self._cursor_signing_key = cursor_signing_key
         self._client = firestore.client(app=firebase_app)
         self._diagnostics = self._client.collection("diagnostics")
 
@@ -106,7 +114,8 @@ class FirestoreDiagnosticRepository(DiagnosticRepository):
             FieldPath.document_id(), direction=Query.DESCENDING
         )
         if cursor is not None:
-            anchor = self._document(_cursor_anchor(cursor, owner_uid, estado)).get()
+            anchor_id = _cursor_anchor(cursor, self._cursor_signing_key, owner_uid, estado)
+            anchor = self._document(anchor_id).get()
             data = anchor.to_dict()
             if data is None or data.get("user_id") != owner_uid or "created_at" not in data:
                 raise InvalidDiagnosticCursor(
@@ -121,8 +130,9 @@ class FirestoreDiagnosticRepository(DiagnosticRepository):
         )
         next_cursor = None
         if len(snapshots) > limit:
-            position = json.dumps((owner_uid, estado, items[-1].id), ensure_ascii=False)
-            next_cursor = base64.urlsafe_b64encode(position.encode("utf-8")).decode("ascii")
+            id = items[-1].id
+            signature = _cursor_signature(self._cursor_signing_key, owner_uid, estado, id)
+            next_cursor = f"{id}.{signature}"
         return DiagnosticPage(items=items, next_cursor=next_cursor)
 
     def save(self, diagnostic: Diagnostic, transaction: object) -> None:
