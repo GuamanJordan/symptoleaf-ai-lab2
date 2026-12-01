@@ -3,7 +3,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
-from threading import Event
+from threading import Barrier, Event
 from uuid import uuid4
 
 import pytest
@@ -249,4 +249,39 @@ def test_concurrent_transactions_observe_only_one_active_to_baja_transition(stor
         observer = executor.submit(transition, first=False)
         assert winner.result() is True
         assert observer.result() is False
+    assert repo.get_owned(original.id, owner).estado is DiagnosticStatus.INACTIVE
+
+
+def test_competing_transactions_retry_and_only_one_applies_baja(store):
+    repo, _, owner, make = store
+    original = repo.create(make())
+    both_read_active = Barrier(2, timeout=20)
+
+    def transition():
+        first_read = True
+        observed = []
+
+        def apply(transaction):
+            nonlocal first_read
+            stored = repo.get_owned(original.id, owner, transaction)
+            assert stored is not None
+            observed.append(stored.estado)
+            if first_read:
+                first_read = False
+                assert stored.estado is DiagnosticStatus.ACTIVE
+                both_read_active.wait()
+            if stored.estado is DiagnosticStatus.INACTIVE:
+                return False
+            repo.save(replace(stored, estado=DiagnosticStatus.INACTIVE), transaction)
+            return True
+
+        return repo.run_transaction(apply), observed
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures = [executor.submit(transition) for _ in range(2)]
+        results = dict(future.result(timeout=180) for future in futures)
+
+    assert set(results) == {False, True}
+    assert results[False][0] is DiagnosticStatus.ACTIVE
+    assert results[False][-1] is DiagnosticStatus.INACTIVE
     assert repo.get_owned(original.id, owner).estado is DiagnosticStatus.INACTIVE

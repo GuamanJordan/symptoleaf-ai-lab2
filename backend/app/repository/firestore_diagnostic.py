@@ -1,10 +1,13 @@
 import hmac
 import json
 from collections.abc import Callable
+from random import uniform
+from time import sleep
 from typing import Any, cast
 from uuid import UUID
 
 from firebase_admin import App, firestore
+from google.api_core.exceptions import Aborted
 from google.cloud.firestore_v1 import DocumentReference, FieldFilter, Query, Transaction
 from google.cloud.firestore_v1.field_path import FieldPath
 
@@ -141,4 +144,15 @@ class FirestoreDiagnosticRepository(DiagnosticRepository):
         )
 
     def run_transaction[ResultT](self, callback: Callable[[object], ResultT]) -> ResultT:
-        return firestore.transactional(callback)(self._client.transaction())
+        for attempt in range(1, 6):
+            try:
+                return firestore.transactional(callback)(self._client.transaction(max_attempts=1))
+            except (Aborted, ValueError) as exc:
+                # El SDK envuelve el ABORTED de commit en ValueError al agotar sus intentos.
+                if attempt == 5 or not (
+                    isinstance(exc, Aborted) or isinstance(exc.__cause__, Aborted)
+                ):
+                    raise
+                # Cada intento empieza después del rollback del SDK y con un ID nuevo.
+                sleep(uniform(0.02, 0.05) * 2 ** (attempt - 1))
+        raise AssertionError("El bucle debe devolver un resultado o propagar el último error")
