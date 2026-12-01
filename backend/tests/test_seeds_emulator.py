@@ -108,6 +108,49 @@ def test_dry_run_idempotency_resumption_and_conflict_protection(seed_env):
     )
 
 
+@pytest.mark.parametrize("collision", ["uid", "email"])
+def test_auth_conflict_skips_dependent_documents(seed_env, collision, request):
+    settings, firebase_app, db, plan = seed_env
+    account, other, empty = plan
+    uid = account.uid if collision == "uid" else f"{account.uid}-other"
+    email = "seed-conflict@example.com" if collision == "uid" else account.email
+    auth.create_user(uid=uid, email=email, app=firebase_app)
+    if collision == "email":
+        request.addfinalizer(lambda: auth.delete_user(uid, app=firebase_app))
+
+    profile = db.collection("users").document(account.uid)
+    existing_profile = {"email": "preserve-profile@example.com"}
+    if collision == "email":
+        profile.create(existing_profile)
+    diagnostics = [
+        db.collection("diagnostics").document(spec.diagnostic.id)
+        for spec in account.diagnostics
+    ]
+    existing_diagnostic = {"user_id": account.uid, "plant_name": "Conservar"}
+    diagnostics[0].create(existing_diagnostic)
+
+    for dry_run in (True, False):
+        report = apply_seed_plan(
+            settings, _test_secrets(), firebase_app=firebase_app, dry_run=dry_run
+        )
+
+        assert report.auth_users.conflicts == 1
+        assert report.auth_users.created == 2
+        assert len(report.conflict_details) == 1
+        assert report.profiles.skipped == 1
+        assert report.profiles.created == 2
+        assert report.diagnostics.skipped == 3
+        assert report.diagnostics.created == 3
+        assert profile.get().to_dict() == (existing_profile if collision == "email" else None)
+        assert [ref.get().to_dict() for ref in diagnostics] == [existing_diagnostic, None, None]
+        assert auth.get_user(uid, app=firebase_app).email == email
+        assert db.collection("users").document(other.uid).get().exists is (not dry_run)
+        assert db.collection("users").document(empty.uid).get().exists is (not dry_run)
+        for spec in other.diagnostics:
+            ref = db.collection("diagnostics").document(spec.diagnostic.id)
+            assert ref.get().exists is (not dry_run)
+
+
 def test_cli_outputs_summary_without_secrets(
     seed_env, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ):

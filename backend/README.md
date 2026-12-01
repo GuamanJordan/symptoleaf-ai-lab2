@@ -109,3 +109,4 @@ $env:PYTHONPATH = "backend"
 ```
 
 Para `APP_ENV=prod`, el script rechaza cualquier ejecución que no incluya `--synthetic-mode`. Ante documentos existentes que difieran de la fixture, registra el conflicto y no sobrescribe datos.
+Si hay un conflicto de UID o correo en Auth, omite el perfil y los diagnósticos de esa cuenta y continúa con las demás. El reporte, incluido el de `--dry-run`, contabiliza esas omisiones en `profiles.skipped` y `diagnostics.skipped`.

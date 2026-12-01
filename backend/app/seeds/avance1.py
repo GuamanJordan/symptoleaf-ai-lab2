@@ -76,6 +76,11 @@ class ResourceCounts:
 
 
 @dataclass(slots=True)
+class DependentResourceCounts(ResourceCounts):
+    skipped: int = 0
+
+
+@dataclass(slots=True)
 class SeedReport:
     app_env: str
     firebase_project_id: str
@@ -83,8 +88,8 @@ class SeedReport:
     dry_run: bool
     executed_at: str
     auth_users: ResourceCounts = field(default_factory=ResourceCounts)
-    profiles: ResourceCounts = field(default_factory=ResourceCounts)
-    diagnostics: ResourceCounts = field(default_factory=ResourceCounts)
+    profiles: DependentResourceCounts = field(default_factory=DependentResourceCounts)
+    diagnostics: DependentResourceCounts = field(default_factory=DependentResourceCounts)
     conflict_details: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -200,7 +205,7 @@ def _seed_auth_user(
     report: SeedReport,
     *,
     dry_run: bool,
-) -> None:
+) -> bool:
     try:
         user = auth.get_user(account.uid, app=firebase_app)
     except auth.UserNotFoundError:
@@ -222,22 +227,23 @@ def _seed_auth_user(
                     report.conflict_details.append(
                         f"auth:{account.uid}: creado de forma concurrente con conflicto"
                     )
-                    return
+                    return False
             report.auth_users.created += 1
-            return
+            return True
         report.auth_users.conflicts += 1
         report.conflict_details.append(
             f"auth:{account.email}: ya existe bajo otro UID ({existing_by_email.uid})"
         )
-        return
+        return False
 
     if (user.email or "").lower() != account.email.lower():
         report.auth_users.conflicts += 1
         report.conflict_details.append(
             f"auth:{account.uid}: correo existente distinto al esperado"
         )
-        return
+        return False
     report.auth_users.existing += 1
+    return True
 
 
 def _seed_profile(
@@ -332,13 +338,17 @@ def apply_seed_plan(
         firebase_app, cursor_signing_key=secrets.token_bytes(32)
     )
     for account in plan:
-        _seed_auth_user(
+        auth_ready = _seed_auth_user(
             account,
             secrets_config.for_account(account.key),
             firebase_app,
             report,
             dry_run=dry_run,
         )
+        if not auth_ready:
+            report.profiles.skipped += 1
+            report.diagnostics.skipped += len(account.diagnostics)
+            continue
         _seed_profile(account, database, report, dry_run=dry_run)
         for spec in account.diagnostics:
             _seed_diagnostic(spec, database, repository, report, dry_run=dry_run)
