@@ -1,10 +1,10 @@
 # Guía de GuamanJordan
 
-**Estado:** pendiente de inicio técnico. **Rol:** ambientes, integración, Auth y API. **Revisora y aprobadora:** DeniseRea. Leer primero el [plan maestro](README.md).
+**Estado:** J1/J2 implementados en rama para revisión G1; J3–J6 aún pendientes. **Rol:** ambientes, integración, Auth y API. **Revisora y aprobadora:** DeniseRea. Leer primero el [plan maestro](README.md) y las [evidencias J1/J2](EVIDENCIAS_J1_J2.md).
 
 ## 1. Antes de comenzar
 
-Este documento no ordena ejecutar inmediatamente. El plan debe recibir aprobación de Denise en G0 y Jordan debe dar una instrucción posterior de inicio. No instalar herramientas ni crear recursos Firebase por la sola publicación de esta guía.
+El plan recibió aprobación G0 de Denise en el PR #21 y Jordan autorizó iniciar J1/J2. La preparación local se entrega para revisión; no autoriza saltar las aprobaciones de integración ni crear recursos cloud en este PR.
 
 Tu PR documental actual se dirige a main conforme al flujo vigente. No lo fusiones hasta que Denise apruebe el último diff. No apruebes tus propios PR ni actúes con la identidad de los compañeros.
 
@@ -81,8 +81,8 @@ Tras aprobar un PR ajeno y pasar los checks, puedes integrarlo por squash. Para 
 
 | Tarea | Estado inicial | Evidencia de cierre |
 |---|---|---|
-| J1 Herramientas y flujo | Pendiente | PR e inventario aprobados |
-| J2 Configuración/contrato | Pendiente | Aprobación G1 |
+| J1 Herramientas y flujo | Implementado en rama; revisión pendiente | PR e inventario aprobados |
+| J2 Configuración/contrato | Implementado en rama; revisión pendiente | Aprobación G1 |
 | J3 Proyectos/ambientes | Pendiente | Matriz y revisión real |
 | J4 Auth/API/servicio | Pendiente | Aprobación G3 y pruebas |
 | J5 CI/promoción | Pendiente | Aprobaciones G4 |

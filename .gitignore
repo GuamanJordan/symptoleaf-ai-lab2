@@ -6,3 +6,26 @@ build/
 coverage/
 .flutter-plugins-dependencies
 *.log
+
+# Python, Node y configuración privada
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+.env
+.env.*
+!.env.example
+*.db
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+*-service-account.json
+service-account*.json
+credentials*.json
+.idea/
+.vscode/

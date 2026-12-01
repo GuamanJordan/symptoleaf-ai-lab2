@@ -8,6 +8,16 @@
 6. Responde observaciones en el PR y sube nuevos commits. Repite la revisión si cambió el diff. Integra por squash y confirma el estado Hecho.
 7. Cambia los documentos del curso mediante PR revisado. Desde la semana 5, registra las pruebas aplicables en el PR.
 
+## Propuesta J1/J2 de ramas para el Avance 1
+
+Hasta que Denise apruebe el PR J1/J2, siguen vigentes las ramas por issue dirigidas a main indicadas arriba. Esta propuesta no crea ni protege ramas remotas por sí sola.
+
+Después de esa aprobación, Jordan preparará develop y staging desde main y propondrá/aplicará su protección con PR y aprobación ajena. Las ramas de trabajo nacerán de develop; una promoción revisada llevará cambios a staging y después a main. Mientras las ramas y protecciones no estén registradas, no se describirá ese flujo como activo.
+
+Jordan solicita revisión a Denise para sus aportes; Denise y AMVMesias solicitan revisión a Jordan. Nadie aprueba su propio PR. Cualquier cambio posterior al review exige revisión actualizada; no fusionar ni desplegar mientras se espera aprobación. Se pueden adelantar tareas independientes en otra rama.
+
+Cada PR técnico incluye el comando de verificación ejecutado y su resultado. Para J1/J2 usar `npm run verify` desde la raíz con herramientas/dependencias de [backend/README.md](backend/README.md). No declarar pruebas del futuro CRUD como ejecutadas por el solo arranque del esqueleto.
+
 ## Definición de terminado
 
 - [ ] El PR enlaza un issue con Closes #N y cumple sus criterios de aceptación.
