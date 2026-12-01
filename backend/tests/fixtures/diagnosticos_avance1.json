@@ -1,0 +1,49 @@
+{
+  "creacion_valida": {
+    "plant_name": "Tomate",
+    "disease_name": "Saludable",
+    "confidence": 0.92,
+    "treatment": null,
+    "image_url": null
+  },
+  "actualizacion_valida": {
+    "plant_name": "Tomate",
+    "disease_name": "Tizón tardío",
+    "confidence": 0.85,
+    "treatment": "Texto sintético para la prueba.",
+    "image_url": "https://example.com/diagnosticos/tomate.jpg"
+  },
+  "variantes_validas": [
+    {
+      "caso": "nombres_con_espacios",
+      "cambios": {"plant_name": "  Papa  ", "disease_name": " Saludable "},
+      "esperado": {"plant_name": "Papa", "disease_name": "Saludable"}
+    },
+    {
+      "caso": "confianza_minima",
+      "cambios": {"confidence": 0},
+      "esperado": {"confidence": 0}
+    },
+    {
+      "caso": "confianza_maxima",
+      "cambios": {"confidence": 1},
+      "esperado": {"confidence": 1}
+    }
+  ],
+  "variantes_invalidas": [
+    {"caso": "planta_vacia", "cambios": {"plant_name": "   "}, "campo": "plant_name"},
+    {"caso": "enfermedad_vacia", "cambios": {"disease_name": ""}, "campo": "disease_name"},
+    {"caso": "confianza_negativa", "cambios": {"confidence": -0.01}, "campo": "confidence"},
+    {"caso": "confianza_superior_a_uno", "cambios": {"confidence": 1.01}, "campo": "confidence"},
+    {"caso": "url_con_protocolo_invalido", "cambios": {"image_url": "ftp://example.com/tomate.jpg"}, "campo": "image_url"},
+    {"caso": "id_del_cliente", "cambios": {"id": "00000000-0000-4000-8000-000000000001"}, "campo": "id"},
+    {"caso": "propietario_del_cliente", "cambios": {"user_id": "uid-sintetico-b"}, "campo": "user_id"},
+    {"caso": "fecha_creacion_del_cliente", "cambios": {"created_at": "2026-01-01T00:00:00Z"}, "campo": "created_at"},
+    {"caso": "fecha_edicion_del_cliente", "cambios": {"updated_at": "2026-01-01T00:00:00Z"}, "campo": "updated_at"},
+    {"caso": "estado_del_cliente", "cambios": {"estado": "BAJA"}, "campo": "estado"},
+    {"caso": "version_del_cliente", "cambios": {"schema_version": 9}, "campo": "schema_version"},
+    {"caso": "marca_sintetica_del_cliente", "cambios": {"is_synthetic": false}, "campo": "is_synthetic"},
+    {"caso": "dataset_del_cliente", "cambios": {"dataset_id": "avance1-v1"}, "campo": "dataset_id"},
+    {"caso": "campo_extra_de_imagen", "cambios": {"image_base64": "YQ=="}, "campo": "image_base64"}
+  ]
+}
