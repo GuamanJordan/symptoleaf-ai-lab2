@@ -68,7 +68,7 @@ def firebase_uid(
 def get_diagnostic_service(request: Request) -> DiagnosticService:
     service = request.app.state.diagnostic_service
     if service is None:
-        raise Problem(503, "Diagnósticos no disponibles", "Falta configurar la persistencia.")
+        raise Problem(503, "Diagnósticos no disponibles", "Falta configurar la firma del cursor.")
     return service
 
 

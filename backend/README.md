@@ -1,6 +1,6 @@
-# Backend: preparación J1/J2
+# Backend de SymptoLeaf-AI
 
-Backend FastAPI con configuración por ambiente, Firebase Emulator Suite y persistencia de diagnósticos preparada para el servicio de J4. Las rutas disponibles son `/health`, `/docs` y `/openapi.json`. Health comprueba la disponibilidad del proceso.
+Backend FastAPI con configuración por ambiente y CRUD de diagnósticos en Firestore. Swagger está en `/docs`. La ruta `/health` comprueba la disponibilidad del proceso.
 
 ## Instalar herramientas
 
@@ -32,12 +32,15 @@ npm run emulators
 En otra terminal, también desde la raíz:
 
 ```powershell
+$env:CURSOR_SIGNING_KEY = (& .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))")
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
 Abrir http://127.0.0.1:8000/docs, http://127.0.0.1:8000/health y http://127.0.0.1:4000. Detener cada terminal con Ctrl+C. No se ha habilitado un puerto de API público.
 
-No hace falta crear `.env` para local: los valores predeterminados apuntan al proyecto `demo-symptoleaf-g3` y a loopback. Para configurar explícitamente, copiar `.env.example` a `.env` en la raíz y conservarlo fuera de Git. Las variables del proceso tienen precedencia sobre `.env`.
+Los valores locales apuntan al proyecto `demo-symptoleaf-g3` y a loopback. Para conservar la clave de firma entre reinicios, guardar `CURSOR_SIGNING_KEY` en el `.env` privado de la raíz en lugar de generarla en cada arranque. Las variables del proceso tienen precedencia. Sin clave, las rutas autenticadas de diagnósticos devuelven 503.
+
+Para probar desde Swagger, autorizar con un ID token del Auth Emulator. El alta requiere que exista el perfil `users/{uid}` de esa cuenta en Firestore. La suite integrada crea y retira sus perfiles sintéticos de prueba. La carga reproducible de datos de demostración corresponde a D5.
 
 ## Comportamiento de la configuración
 
@@ -47,7 +50,7 @@ No hace falta crear `.env` para local: los valores predeterminados apuntan al pr
 - La inicialización del SDK ocurre en el lifespan de la aplicación y se libera al terminar. No descubre credenciales cloud en local/test.
 - El proceso sirve un solo ambiente; no ejecutar varias configuraciones Firebase distintas dentro del mismo proceso. Los procesos de CI/worktrees deben tener puertos separados si corren simultáneamente.
 
-`config/firestore.bootstrap.rules` deniega todas las operaciones del SDK cliente. Es únicamente un punto de arranque local; no desplegarlo en cloud. Denise entregará las reglas definitivas y sus índices en D3/D4 después de G1. No se incluyen índices ficticios, emisor de tokens ni semillas.
+`config/firestore.bootstrap.rules` deniega las operaciones del SDK cliente en el entorno local. La API usa Admin SDK y verifica el propietario. El despliegue de las reglas definitivas corresponde a D4 y a la fase de ambientes.
 
 ## Qué verifica npm run verify
 
@@ -57,7 +60,9 @@ No hace falta crear `.env` para local: los valores predeterminados apuntan al pr
 4. Firebase CLI inicia Auth/Firestore con proyecto demo y ejecuta pytest marcado emulator.
 5. Una prueba crea una cuenta sintética transitoria en Auth Emulator, verifica su token, escribe/lee con Admin en Firestore Emulator y comprueba que una lectura cliente es denegada por las reglas restrictivas. Elimina solo esos datos locales y la CLI detiene los emuladores.
 
-La prueba de conexión no implementa el repositorio ni demuestra privacidad del futuro CRUD. Las Rules definitivas requerirán la suite SDK cliente de Denise. Los índices deberán verificarse además en staging durante J3/J5.
+6. Las pruebas del CRUD usan tokens reales de Auth Emulator y el repositorio Firestore. Verifican perfiles, aislamiento entre usuarios, paginación firmada y dos bajas simultáneas con respuestas 200 y 409.
+
+Las Rules definitivas requieren la suite SDK cliente de D4. Los índices se comprobarán además en staging durante J3/J5.
 
 El script normaliza su entorno de prueba a IDs demo y elimina credenciales de servicio de sus procesos hijos; no ejecuta despliegues. Si falta una dependencia o un emulador no arranca, devuelve error. Los logs y las carpetas de herramientas no se versionan.
 
@@ -74,15 +79,11 @@ Para actualizar deliberadamente dependencias, desde la raíz y con el entorno pr
 
 Revisar el diff y repetir la verificación. No regenerar los locks como paso rutinario de ejecución. Firebase Admin 7.8.0 exige HTTPX 0.28.1; se fija la misma versión para las pruebas.
 
-## Próxima integración
-
-Consultar [el contrato G1](../docs/proceso/avance1/CONTRATO_G1.md) y [los ambientes](../docs/proceso/ENTORNOS.md) para la integración del servicio de J4.
-
 ## Repositorio de diagnósticos e índices
 
 `FirestoreDiagnosticRepository` recibe la instancia Firebase de la aplicación y una clave de firma inyectada. El servicio puede usar `run_transaction` para leer con `get_owned` y guardar con `save` en la misma transacción. La paginación consulta por UID y estado opcional en Firestore, aplica el orden descendente por fecha e ID y toma el siguiente cursor de la última fila de la página. El cursor liga el UUID de esa fila al UID y filtro mediante HMAC-SHA256. El adaptador comprueba el formato y la firma antes de leer el documento de referencia.
 
-Al conectar el repositorio en J4, cargar `CURSOR_SIGNING_KEY` como secreto de configuración. Usar un valor aleatorio de al menos 32 bytes y compartirlo entre los procesos del mismo ambiente para que puedan continuar la misma paginación. Pasar `settings.cursor_signing_key.get_secret_value()` como argumento `cursor_signing_key` del adaptador. Tras rotar la clave, el cliente debe volver a la primera página.
+Cargar `CURSOR_SIGNING_KEY` como secreto de configuración. Usar un valor aleatorio de al menos 32 bytes y compartirlo entre los procesos del mismo ambiente para que puedan continuar la misma paginación. Tras rotar la clave, el cliente debe volver a la primera página.
 
 Ejecutar `npm run verify` para comprobar la persistencia en el emulador. Los dos [índices compuestos](../firestore.indexes.json) cubren las variantes con y sin filtro de estado. Firestore incorpora `__name__` en la misma dirección que `created_at`. [Orden final de los índices](https://firebase.google.com/docs/firestore/query-data/index-overview#default_ordering_and_the__name___field)
 

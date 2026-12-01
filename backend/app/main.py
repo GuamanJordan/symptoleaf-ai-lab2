@@ -2,13 +2,14 @@ from collections.abc import Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from firebase_admin import App
+from firebase_admin import App, firestore
 
 from app.config.firebase import firebase_runtime
 from app.config.settings import Settings, get_settings
 from app.controller.diagnostics import router as diagnostics_router
 from app.controller.health import router as health_router
 from app.exception.problems import install_problem_handlers
+from app.repository.firestore_diagnostic import FirestoreDiagnosticRepository
 from app.service.diagnostics import DiagnosticService
 
 
@@ -24,10 +25,28 @@ def create_app(
         with firebase_runtime(configuration) as firebase_app:
             application.state.firebase_app = firebase_app
             application.state.settings = configuration
-            application.state.diagnostic_service = (
-                diagnostic_service_factory(firebase_app) if diagnostic_service_factory else None
-            )
-            yield
+            if diagnostic_service_factory is not None:
+                application.state.diagnostic_service = diagnostic_service_factory(firebase_app)
+                yield
+            elif configuration.cursor_signing_key is None:
+                application.state.diagnostic_service = None
+                yield
+            else:
+                database = firestore.client(
+                    app=firebase_app, database_id=configuration.firestore_database_id
+                )
+                try:
+                    profiles = database.collection("users")
+                    repository = FirestoreDiagnosticRepository(
+                        firebase_app,
+                        cursor_signing_key=configuration.cursor_signing_key.get_secret_value(),
+                    )
+                    application.state.diagnostic_service = DiagnosticService(
+                        repository, lambda uid: profiles.document(uid).get().exists
+                    )
+                    yield
+                finally:
+                    database.close()
 
     application = FastAPI(
         title="SymptoLeaf-AI",

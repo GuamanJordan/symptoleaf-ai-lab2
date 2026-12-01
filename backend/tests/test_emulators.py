@@ -42,7 +42,7 @@ def test_auth_token_firestore_connection_and_restrictive_bootstrap_rules():
             assert claims["uid"] == user_id
             assert claims["aud"] == settings.firebase_project_id
             headers = {"Authorization": f"Bearer {session['idToken']}"}
-            # Un token real del emulador pasa Auth. D3 aún no aporta persistencia.
+            # El servicio permanece deshabilitado sin la clave de firma.
             assert api.get("/api/diagnosticos", headers=headers).status_code == 503
 
             database = firestore.client(app=firebase_app)
