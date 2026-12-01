@@ -30,7 +30,7 @@ run(python, ['-m', 'ruff', 'check', 'backend']);
 run(python, ['-m', 'pytest', '-c', 'backend/pyproject.toml', 'backend/tests', '-m', 'not emulator']);
 if (!process.argv.includes('--unit')) {
   const firebase = join(root, 'node_modules/firebase-tools/lib/bin/firebase.js');
-  const tests = `"${python}" -m pytest -c backend/pyproject.toml backend/tests -m emulator`;
+  const tests = `"${python}" -m pytest -c backend/pyproject.toml backend/tests -m emulator && "${process.execPath}" --test tests/rules/firestore.rules.test.mjs`;
   run(process.execPath, [firebase, 'emulators:exec', '--only', 'auth,firestore',
     '--project', 'demo-symptoleaf-g3', tests]);
 }
