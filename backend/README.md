@@ -1,6 +1,6 @@
 # Backend: preparación J1/J2
 
-Esqueleto FastAPI con configuración por ambiente y Firebase Emulator Suite. Solo expone `/health`, `/docs` y `/openapi.json`. Health comprueba el proceso, no la disponibilidad de Firestore. No contiene CRUD, validación de tokens de usuarios, DTO de diagnósticos ni semillas.
+Backend FastAPI con configuración por ambiente, Firebase Emulator Suite y persistencia de diagnósticos preparada para el servicio de J4. Las rutas disponibles son `/health`, `/docs` y `/openapi.json`. Health comprueba la disponibilidad del proceso.
 
 ## Instalar herramientas
 
@@ -76,4 +76,20 @@ Revisar el diff y repetir la verificación. No regenerar los locks como paso rut
 
 ## Próxima integración
 
-Leer [el contrato G1](../docs/proceso/avance1/CONTRATO_G1.md) y [los ambientes](../docs/proceso/ENTORNOS.md). Denise debe revisar este PR antes de la integración. Los paquetes vacíos delimitan responsabilidades, no representan funcionalidad completada.
+Consultar [el contrato G1](../docs/proceso/avance1/CONTRATO_G1.md) y [los ambientes](../docs/proceso/ENTORNOS.md) para la integración del servicio de J4.
+
+## Repositorio de diagnósticos e índices
+
+`FirestoreDiagnosticRepository` recibe la instancia Firebase de la aplicación y una clave de firma inyectada. El servicio puede usar `run_transaction` para leer con `get_owned` y guardar con `save` en la misma transacción. La paginación consulta por UID y estado opcional en Firestore, aplica el orden descendente por fecha e ID y toma el siguiente cursor de la última fila de la página. El cursor liga el UUID de esa fila al UID y filtro mediante HMAC-SHA256. El adaptador comprueba el formato y la firma antes de leer el documento de referencia.
+
+Al conectar el repositorio en J4, cargar `CURSOR_SIGNING_KEY` como secreto de configuración. Usar un valor aleatorio de al menos 32 bytes y compartirlo entre los procesos del mismo ambiente para que puedan continuar la misma paginación. Pasar `settings.cursor_signing_key.get_secret_value()` como argumento `cursor_signing_key` del adaptador. Tras rotar la clave, el cliente debe volver a la primera página.
+
+Ejecutar `npm run verify` para comprobar la persistencia en el emulador. Los dos [índices compuestos](../firestore.indexes.json) cubren las variantes con y sin filtro de estado. Firestore incorpora `__name__` en la misma dirección que `created_at`. [Orden final de los índices](https://firebase.google.com/docs/firestore/query-data/index-overview#default_ordering_and_the__name___field)
+
+Después de la aprobación correspondiente en G2 y con el proyecto de staging registrado, comprobar los índices de `diagnostics` en la consola o listar sus especificaciones con la CLI de Google Cloud.
+
+```bash
+gcloud firestore indexes composite list --project="$STAGING_PROJECT_ID" --database='(default)' --format=json
+```
+
+Confirmar que figuren los dos índices en estado `READY`. Ejecutar en staging las consultas de un UID sintético con y sin filtro de estado, con un límite que produzca varias páginas. Verificar el desempate por ID cuando coincidan las fechas y que el recorrido excluya diagnósticos de otra cuenta. Guardar proyecto, commit y resultado de ambas consultas. [Referencia del comando](https://docs.cloud.google.com/sdk/gcloud/reference/firestore/indexes/composite/list)

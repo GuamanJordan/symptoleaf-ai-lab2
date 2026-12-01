@@ -162,3 +162,18 @@ def test_environment_variables_are_validated(monkeypatch):
     monkeypatch.setenv("FIREBASE_PROJECT_ID", "real-project")
     with pytest.raises(ValidationError, match="proyecto demo-"):
         Settings(_env_file=None)
+
+
+def test_cursor_signing_key_is_read_as_a_masked_secret(monkeypatch):
+    value = "x" * 32
+    monkeypatch.setenv("CURSOR_SIGNING_KEY", value)
+    settings = Settings(_env_file=None)
+    assert settings.cursor_signing_key is not None
+    assert settings.cursor_signing_key.get_secret_value() == value.encode()
+    assert value not in repr(settings)
+
+
+def test_cursor_signing_key_rejects_short_values(monkeypatch):
+    monkeypatch.setenv("CURSOR_SIGNING_KEY", "short")
+    with pytest.raises(ValidationError, match="cursor_signing_key"):
+        Settings(_env_file=None)
