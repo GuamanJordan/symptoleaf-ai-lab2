@@ -3,6 +3,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from threading import Event
 from uuid import uuid4
 
 import pytest
@@ -216,20 +217,36 @@ def test_transaction_does_not_commit_on_exception(store):
 def test_concurrent_transactions_observe_only_one_active_to_baja_transition(store):
     repo, _, owner, make = store
     original = repo.create(make())
+    first_read = Event()
+    second_started = Event()
+    first_committed = Event()
 
-    def transition():
+    def transition(*, first: bool):
         def apply(transaction):
+            if not first:
+                second_started.set()
+                # Las dos transacciones se solapan. Evitar que ambas mantengan
+                # un bloqueo de lectura mientras la primera intenta escribir.
+                assert first_committed.wait(timeout=15)
             stored = repo.get_owned(original.id, owner, transaction)
             assert stored is not None
             if stored.estado is DiagnosticStatus.INACTIVE:
                 return False
+            if first:
+                first_read.set()
+                assert second_started.wait(timeout=15)
             repo.save(replace(stored, estado=DiagnosticStatus.INACTIVE), transaction)
             return True
 
-        return repo.run_transaction(apply)
+        changed = repo.run_transaction(apply)
+        if first:
+            first_committed.set()
+        return changed
 
     with ThreadPoolExecutor(max_workers=2) as executor:
-        first = executor.submit(transition)
-        second = executor.submit(transition)
-        assert sorted((first.result(), second.result())) == [False, True]
+        winner = executor.submit(transition, first=True)
+        assert first_read.wait(timeout=15)
+        observer = executor.submit(transition, first=False)
+        assert winner.result() is True
+        assert observer.result() is False
     assert repo.get_owned(original.id, owner).estado is DiagnosticStatus.INACTIVE
