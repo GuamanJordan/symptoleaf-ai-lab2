@@ -52,6 +52,18 @@ Starlette emite una advertencia de deprecación sobre su TestClient con HTTPX; l
 
 La descarga automática del JAR oficial se interrumpió por una conexión de red terminada. Se reanudó la descarga del mismo artefacto oficial y se comprobaron 136707194 bytes y SHA-256 `9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c`, publicados en downloadableEmulatorInfo.json de Firebase CLI 15.37.0. Solo después se copió a la caché de emuladores. No se modificó el código de Firebase CLI ni se desactivaron verificaciones.
 
+## Reproducción desde clon limpio
+
+El 1 de diciembre de 2026 se verificó el commit `0dd77449bfdb72ef7b72c1bc93a7f7ba9bb57eba` en un clon local independiente, sin cambios de trabajo. Se creó otro entorno virtual, se instalaron los .txt fijados y se ejecutó `npm ci` para crear node_modules de nuevo. Después se ejecutó `npm run verify` con Node 24: pip check y Ruff correctos, 33 pruebas unitarias y una prueba de emuladores correctas; salida final 0 y árbol Git limpio. Solo se reutilizaron las cachés normales de descargas y del JAR oficial verificado, no los entornos instalados del repositorio de desarrollo.
+
+Los commits posteriores agregan únicamente evidencia documental e integran la documentación D1 de Denise; no cambian los archivos ejecutables comprobados.
+
+## Revisión del aporte D1 de Denise
+
+Se revisó el [PR #24](https://github.com/GuamanJordan/symptoleaf-ai-lab2/pull/24) sobre el commit a53737cb07e347e26a7b0d5e0961d4c72f057719: modelo/propiedad, campos del ER, baja lógica y trazabilidad de once historias a ocho agrupaciones. Sus doce enlaces relativos de DECISIONES.md se resolvieron y el cambio de enlace del plan maestro apunta al nuevo documento. No se encontraron diferencias bloqueantes con el contrato G1.
+
+Por instrucción expresa de Jordan se registró aprobación desde GuamanJordan y se integró por squash. La aprobación es solo de D1 y permite continuar su modelo/DTO; Denise todavía debe revisar el aporte J1/J2 de Jordan antes de su integración.
+
 ## Límites de la evidencia
 
 No se han creado proyectos Firebase cloud, ramas compartidas develop/staging, índices definitivos, semillas del avance ni el CRUD. La sonda local de conexión no es una semilla del producto. La prueba de Rules restrictivas no acredita la futura política de propiedad de Denise; esa suite y la aceptación cloud se realizarán en sus fases respectivas.
