@@ -1,0 +1,14 @@
+{
+  "name": "symptoleaf-ai-lab2-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Herramientas locales J1/J2; sin despliegues cloud",
+  "engines": { "node": "^22.0.0 || ^24.0.0", "npm": ">=10" },
+  "scripts": {
+    "firebase": "firebase",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-symptoleaf-g3",
+    "verify": "node scripts/verify.mjs",
+    "verify:unit": "node scripts/verify.mjs --unit"
+  },
+  "devDependencies": { "firebase-tools": "15.37.0" }
+}

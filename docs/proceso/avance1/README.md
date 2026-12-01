@@ -2,7 +2,7 @@
 
 **Grupo 3 · Construcción y Evolución de Software · NRC 36848**
 
-**Versión:** 1.0 · **Fecha:** 30 de noviembre de 2026 · **Estado:** propuesta pendiente de revisión.
+**Versión:** 1.1 · **Fecha:** 30 de noviembre de 2026 · **Estado:** plan aprobado G0 en PR #21; preparación J1/J2 para revisión G1.
 
 Este directorio contiene el contenido completo preparado para el documento de planificación y las instrucciones individuales del equipo. Es documentación versionada, no evidencia de implementación. Su publicación no autoriza a dar por creados ambientes, bases, pruebas o aprobaciones.
 
@@ -12,9 +12,9 @@ Este directorio contiene el contenido completo preparado para el documento de pl
 - [DeniseRea: modelo, persistencia, reglas y calidad](DeniseRea.md).
 - [AMVMesias: auditoría autónoma del catálogo](AMVMesias.md).
 
-Primero se revisa este plan mediante PR. Denise revisa el aporte documental de Jordan; Jordan atiende las observaciones y espera su aprobación antes de fusionarlo. La implementación técnica queda pendiente de una instrucción posterior de inicio. Aprobar el documento no equivale a ejecutar el plan ni a aprobar futuros cambios de código.
+El plan se aprobó y fusionó en el [PR #21](https://github.com/GuamanJordan/symptoleaf-ai-lab2/pull/21). Jordan autorizó después iniciar J1/J2. La [configuración y contrato G1](CONTRATO_G1.md) y sus [evidencias](EVIDENCIAS_J1_J2.md) se entregan para revisión de Denise. Aprobar la planificación no equivale a aprobar cambios posteriores de código.
 
-Todos los pasos siguientes son trabajo futuro. No se han instalado herramientas, creado proyectos Firebase, cargado semillas ni implementado el CRUD con este aporte.
+Los pasos siguientes definen el trabajo del avance. J1/J2 incluyen ahora instalación local de dependencias, esqueleto, configuración y emuladores. No se han creado proyectos cloud, cargado semillas del producto ni implementado el CRUD. Cada integración sigue su aprobación específica.
 
 ### Fuentes y prioridad
 
@@ -335,7 +335,7 @@ Terminado: código en main que pasa desde clon limpio, Swagger comprobado, DECIS
 
 ## 12. Estado inicial y mantenimiento
 
-Todas las tareas técnicas de las guías están pendientes. El PR de este directorio solo publica documentación. Los cambios de alcance o contrato se revisan en un nuevo PR y se actualizan primero aquí y luego en las guías afectadas.
+La publicación original de este directorio fue documental. J1/J2 están implementados en rama para revisión G1; J3–J6 y los aportes técnicos de los otros integrantes no se dan por terminados. Los cambios de alcance o contrato se revisan en un nuevo PR y se actualizan primero aquí y luego en las guías afectadas.
 
 La solicitud inicial de Google Docs se sustituyó por Markdown a petición de Jordan, después de que Drive rechazara crear el documento por cuota de almacenamiento. No existe un Google Doc nuevo asociado a esta versión.
 
