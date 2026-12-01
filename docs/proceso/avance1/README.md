@@ -23,7 +23,7 @@ Los pasos siguientes definen el trabajo del avance. J1/J2 incluyen ahora instala
 3. [Requisitos e historias](../../02-requisitos/historias.md), [modelado](../../03-modelado/README.md) y [proceso](../PROCESO.md).
 4. [Repositorio base SymptoLeaf-AI](https://github.com/AMVMesias/SymptoLeaf-AI).
 
-Las decisiones específicas de este avance se registrarán en `docs/proceso/DECISIONES.md`. Las diferencias con documentos anteriores se explicarán, sin reescribir el historial ni aparentar acuerdos que no existen.
+Las decisiones específicas de este avance se registran en [Decisiones del Avance 1](../DECISIONES.md). Las diferencias con documentos anteriores se explicarán, sin reescribir el historial ni aparentar acuerdos que no existen.
 
 ## 2. Comprensión de la actividad
 
