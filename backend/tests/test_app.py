@@ -16,8 +16,13 @@ def test_health_and_swagger_are_available_without_contacting_cloud():
         assert client.get("/health").json() == {"status": "ok"}
         assert client.get("/docs").status_code == 200
         specification = client.get("/openapi.json").json()
-        assert set(specification["paths"]) == {"/health"}
-        assert client.get("/api/diagnosticos").status_code == 404
+        paths = specification["paths"]
+        assert "/health" in paths
+        create = paths["/api/diagnosticos"]["post"]
+        assert create["security"] == [{"HTTPBearer": []}]
+        assert "application/problem+json" in create["responses"]["400"]["content"]
+        assert "422" not in create["responses"]
+        assert client.get("/api/diagnosticos").status_code == 401
         assert isinstance(
             application.state.firebase_app.credential.get_credential(), AnonymousCredentials
         )

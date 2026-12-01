@@ -4,10 +4,11 @@ from uuid import uuid4
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 from firebase_admin import auth, firestore
 
-from app.config.firebase import firebase_runtime
 from app.config.settings import Settings
+from app.main import create_app
 
 pytestmark = pytest.mark.emulator
 
@@ -17,7 +18,9 @@ def test_auth_token_firestore_connection_and_restrictive_bootstrap_rules():
     assert settings.firebase_project_id == "demo-symptoleaf-g3"
     auth_host = settings.firebase_auth_emulator_host
     firestore_host = settings.firestore_emulator_host
-    with firebase_runtime(settings) as firebase_app:
+    application = create_app(settings)
+    with TestClient(application) as api:
+        firebase_app = application.state.firebase_app
         user_id = None
         database = None
         document = None
@@ -38,6 +41,9 @@ def test_auth_token_firestore_connection_and_restrictive_bootstrap_rules():
             claims = auth.verify_id_token(session["idToken"], app=firebase_app)
             assert claims["uid"] == user_id
             assert claims["aud"] == settings.firebase_project_id
+            headers = {"Authorization": f"Bearer {session['idToken']}"}
+            # Un token real del emulador pasa Auth. D3 aún no aporta persistencia.
+            assert api.get("/api/diagnosticos", headers=headers).status_code == 503
 
             database = firestore.client(app=firebase_app)
             document = database.collection("j2_connection_probes").document(uuid4().hex)
