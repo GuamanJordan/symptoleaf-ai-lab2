@@ -41,7 +41,7 @@ No hace falta crear `.env` para local: los valores predeterminados apuntan al pr
 
 ## Comportamiento de la configuración
 
-- `local` y `test`: solo IDs `demo-`, Auth/Firestore emulados y credenciales anónimas de transporte. Se rechazan claves cloud y hosts que no sean loopback.
+- `local` y `test`: solo IDs `demo-`, Auth/Firestore emulados y credenciales anónimas de transporte. Se rechazan claves cloud y hosts que no sean loopback. El formato completo debe ser `localhost:puerto`, `127.0.0.1:puerto` u otra IP loopback válida, con IPv6 entre corchetes (por ejemplo, `[::1]:8080`); puerto ASCII entre 1 y 65535. No se admiten credenciales, espacios, controles, rutas ni delimitadores `?`/`#`, aunque su componente esté vacío.
 - `dev`, `staging` y `prod`: requieren un ID previamente registrado en `config/firebase-projects.json`, distinto entre ambientes y coincidente con las variables de proyecto. Se rechaza cualquier host de emulador.
 - El registro tiene valores `null`: el arranque cloud queda bloqueado hasta J3. No sustituirlos por IDs inventados ni reutilizar el Firebase original.
 - La inicialización del SDK ocurre en el lifespan de la aplicación y se libera al terminar. No descubre credenciales cloud en local/test.

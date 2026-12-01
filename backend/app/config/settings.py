@@ -6,7 +6,6 @@ import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
-from urllib.parse import urlsplit
 
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -19,21 +18,17 @@ Environment = Literal["local", "test", "dev", "staging", "prod"]
 def loopback_endpoint(value: str) -> str:
     """El Admin SDK espera host:puerto, sin esquema ni destinos externos."""
     try:
-        parsed = urlsplit(f"//{value}")
-        host = parsed.hostname
-        port = parsed.port
-        if (
-            not host
-            or port is None
-            or not 1 <= port <= 65535
-            or parsed.path
-            or parsed.query
-            or parsed.fragment
-            or parsed.username
-            or parsed.password
-        ):
+        endpoint = re.fullmatch(
+            r"(?P<host>localhost|[0-9.]+|\[[0-9a-f:]+\]):(?P<port>[0-9]{1,5})",
+            value,
+            flags=re.IGNORECASE,
+        )
+        if endpoint is None:
             raise ValueError
-        if host != "localhost" and not ipaddress.ip_address(host).is_loopback:
+        host = endpoint["host"].removeprefix("[").removesuffix("]")
+        if not 1 <= int(endpoint["port"]) <= 65535:
+            raise ValueError
+        if host.lower() != "localhost" and not ipaddress.ip_address(host).is_loopback:
             raise ValueError
     except ValueError as exc:
         raise ValueError("El emulador debe usar host loopback:puerto, sin http://") from exc

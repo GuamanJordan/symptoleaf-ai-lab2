@@ -33,7 +33,9 @@ El servicio de Jordan llama run_transaction y dentro obtiene get_owned, aplica r
 
 ## HTTP futuro (J4)
 
-POST/lista/detalle/PUT/baja en `/api/diagnosticos`, con Bearer de Firebase. POST devuelve 201, Location y DTO; lista y detalle 200; PUT/baja 200. Validación 400; token inválido 401; ausente/ajeno 404; baja repetida o modificar baja 409. No encontrado y regla de negocio serán excepciones propias, traducidas a application/problem+json con type/title/status/detail/instance.
+POST/lista/detalle/PUT/baja en `/api/diagnosticos`, con Bearer de Firebase. POST devuelve 201, Location y DTO; lista y detalle 200; PUT/baja 200. Validación 400; baja repetida o modificar baja 409. No encontrado y regla de negocio serán excepciones propias, traducidas a application/problem+json con type/title/status/detail/instance.
+
+La autenticación se comprueba antes de buscar un diagnóstico: un token ausente, inválido, expirado o emitido para otro proyecto devuelve **401**. Con identidad válida, un diagnóstico inexistente o perteneciente a otro usuario devuelve **404**, sin revelar su existencia. El recurso ausente de la regla 404 es el diagnóstico, nunca el token. Una lista propia vacía responde 200 con items vacío.
 
 El servicio verifica UID en todas las operaciones. La lista muestra ACTIVO por defecto y admite filtro de estado; el detalle de una baja propia sigue disponible. Dos bajas concurrentes producen un éxito y un conflicto. La validación de tokens y los manejadores de negocio todavía no están presentes en J1/J2.
 

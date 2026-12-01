@@ -43,12 +43,54 @@ def test_unknown_environment_is_rejected():
         "0.0.0.0:8080",
         "127.0.0.1:8080/path",
         "user@localhost:8080",
+        "127.0.0.1:8080?",
+        "127.0.0.1:8080#",
+        "@127.0.0.1:8080",
+        "127.0.0.1:8080?query",
+        "127.0.0.1:8080#fragment",
+        "127.0.0.1:8080\n",
+        "127.0.0.1:8080\t",
+        "\t127.0.0.1:8080",
+        "127.0.0.1:8080 ",
+        "127.0.0.1:+8080",
+        "127.0.0.1:８０８０",
+        "127.0.0.1:8080:",
+        "127.0.0.1:8080/",
+        "[::1]:8080?",
+        "[::1]:8080#",
+        "@[::1]:8080",
+        "::1:8080",
+        "[::1]8080",
+        "[::1]:",
+        "[::2]:8080",
+        "[::1]:65536",
+        "[::1]:0",
+        "127.000.0.1:8080",
         "",
     ],
 )
-def test_emulators_cannot_connect_to_external_or_malformed_destinations(endpoint):
+@pytest.mark.parametrize("emulator", ["firestore_emulator_host", "firebase_auth_emulator_host"])
+def test_emulators_cannot_connect_to_external_or_malformed_destinations(endpoint, emulator):
     with pytest.raises(ValidationError):
-        Settings(_env_file=None, firestore_emulator_host=endpoint)
+        Settings(_env_file=None, **{emulator: endpoint})
+
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "127.0.0.1:8080",
+        "localhost:9099",
+        "LOCALHOST:9099",
+        "[::1]:8080",
+        "[0:0:0:0:0:0:0:1]:9099",
+        "127.0.0.1:1",
+        "127.0.0.1:65535",
+    ],
+)
+@pytest.mark.parametrize("emulator", ["firestore_emulator_host", "firebase_auth_emulator_host"])
+def test_valid_loopback_endpoints_are_preserved(endpoint, emulator):
+    settings = Settings(_env_file=None, **{emulator: endpoint})
+    assert getattr(settings, emulator) == endpoint
 
 
 def test_local_rejects_cloud_credentials():

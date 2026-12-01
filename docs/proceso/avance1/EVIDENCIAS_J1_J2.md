@@ -27,7 +27,7 @@ FastAPI 0.165.0, Uvicorn 0.55.0, Pydantic Settings 2.16.3 y Firebase Admin 7.8.0
 
 El resolutor detectó que Firebase Admin exige HTTPX 0.28.1, por lo que se utilizó esa versión en pruebas en lugar de 0.29.0. No se forzó una instalación incompatible. pip check termina sin requisitos rotos.
 
-## Comprobaciones ejecutadas
+## Comprobaciones iniciales de J1/J2
 
 | Comprobación | Resultado |
 |---|---|
@@ -56,7 +56,17 @@ La descarga automática del JAR oficial se interrumpió por una conexión de red
 
 El 1 de diciembre de 2026 se verificó el commit `0dd77449bfdb72ef7b72c1bc93a7f7ba9bb57eba` en un clon local independiente, sin cambios de trabajo. Se creó otro entorno virtual, se instalaron los .txt fijados y se ejecutó `npm ci` para crear node_modules de nuevo. Después se ejecutó `npm run verify` con Node 24: pip check y Ruff correctos, 33 pruebas unitarias y una prueba de emuladores correctas; salida final 0 y árbol Git limpio. Solo se reutilizaron las cachés normales de descargas y del JAR oficial verificado, no los entornos instalados del repositorio de desarrollo.
 
-Los commits posteriores agregan únicamente evidencia documental e integran la documentación D1 de Denise; no cambian los archivos ejecutables comprobados.
+La ampliación documental inicial y la integración D1 de Denise no cambiaron los archivos ejecutables de ese commit. La corrección posterior de configuración G1 se verifica por separado en la sección siguiente.
+
+## Correcciones solicitadas por Denise en G1 (1 de diciembre de 2026)
+
+La revisión detectó que urlsplit separaba delimitadores vacíos y permitía conservar destinos originales mal formados. Se sustituyó ese análisis por validación de la cadena completa host:puerto, puerto ASCII 1–65535 y comprobación de IP loopback. Se rechazan query/fragment vacíos, credenciales, controles, espacios, rutas y puertos inválidos. IPv6 loopback permanece admitido entre corchetes, sin modificar su representación.
+
+Las pruebas cubren ambos parámetros (Firestore y Auth), incluidos los tres casos reportados: `127.0.0.1:8080?`, `127.0.0.1:8080#` y `@127.0.0.1:8080`. También verifican localhost/IPv4/IPv6 válidos y límites de puerto.
+
+El contrato HTTP ahora diferencia explícitamente token ausente/inválido/expirado/de otro proyecto (401) de diagnóstico inexistente o ajeno con autenticación válida (404). La autenticación se comprueba primero. Se trata de una aclaración del contrato J4, no de implementación anticipada del CRUD.
+
+Resultado de `npm run verify` para esta corrección: pip check y Ruff correctos, **102 pruebas unitarias correctas y una prueba integrada de Auth/Firestore Emulator correcta (103 en total)**, salida 0. Esta ejecución corresponde al nuevo código y se realizó en el repositorio de trabajo; la prueba de clon limpio anterior documenta expresamente la versión inicial.
 
 ## Revisión del aporte D1 de Denise
 
