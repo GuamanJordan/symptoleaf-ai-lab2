@@ -127,3 +127,15 @@ def test_simultaneous_http_requests_result_in_one_baja(api):
     document = db.collection("diagnostics").document(created.json()["id"])
     assert document.get().to_dict()["estado"] == "BAJA"
     assert client.get(location, headers=headers).json()["estado"] == "BAJA"
+
+    active = client.post(PATH, json=INPUT, headers=headers)
+    assert active.status_code == 201
+    page = client.get(PATH, params={"estado": "TODOS", "limit": 1}, headers=headers).json()
+    assert page["next_cursor"]
+    tail = client.get(
+        PATH, params={"estado": "TODOS", "cursor": page["next_cursor"]}, headers=headers
+    ).json()
+    assert {item["estado"] for item in page["items"] + tail["items"]} == {"ACTIVO", "BAJA"}
+    assert client.get(
+        PATH, params={"cursor": page["next_cursor"]}, headers=headers
+    ).status_code == 400

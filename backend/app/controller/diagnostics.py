@@ -1,5 +1,5 @@
 from time import time
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, Response
@@ -93,11 +93,14 @@ def create(data: DiagnosticCreate, response: Response, uid: Uid, service: Servic
 def list_diagnostics(
     uid: Uid,
     service: Service,
-    estado: DiagnosticStatus = DiagnosticStatus.ACTIVE,
+    estado: Annotated[
+        DiagnosticStatus | Literal["TODOS"],
+        Query(description="ACTIVO por defecto, BAJA o TODOS para consultar ambos estados."),
+    ] = DiagnosticStatus.ACTIVE,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     cursor: Annotated[str | None, Query(min_length=1)] = None,
 ):
-    return service.list(uid, estado, limit, cursor)
+    return service.list(uid, None if estado == "TODOS" else estado, limit, cursor)
 
 
 @router.get(

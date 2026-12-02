@@ -19,6 +19,7 @@ const env = { ...process.env, APP_ENV: 'test', FIREBASE_PROJECT_ID: 'demo-sympto
   FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099', FIRESTORE_DATABASE_ID: '(default)' };
 delete env.GOOGLE_APPLICATION_CREDENTIALS;
 delete env.GCLOUD_PROJECT;
+delete env.CURSOR_SIGNING_KEY;
 
 function run(command, args) {
   const result = spawnSync(command, args, { cwd: root, env, stdio: 'inherit' });

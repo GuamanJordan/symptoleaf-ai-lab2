@@ -42,6 +42,8 @@ Los valores locales apuntan al proyecto `demo-symptoleaf-g3` y a loopback. Para 
 
 Para probar desde Swagger, autorizar con un ID token del Auth Emulator. El alta requiere que exista el perfil `users/{uid}` de esa cuenta en Firestore. La suite integrada crea y retira sus perfiles sintéticos de prueba. La carga reproducible de datos de demostración corresponde a D5.
 
+`GET /api/diagnosticos` lista los diagnósticos activos por defecto. Usar `estado=BAJA` para ver los dados de baja o `estado=TODOS` para incluir ambos estados. El cursor corresponde al filtro con el que se emitió.
+
 ## Comportamiento de la configuración
 
 - `local` y `test`: solo IDs `demo-`, Auth/Firestore emulados y credenciales anónimas de transporte. Se rechazan claves cloud y hosts que no sean loopback. El formato completo debe ser `localhost:puerto`, `127.0.0.1:puerto` u otra IP loopback válida, con IPv6 entre corchetes (por ejemplo, `[::1]:8080`); puerto ASCII entre 1 y 65535. No se admiten credenciales, espacios, controles, rutas ni delimitadores `?`/`#`, aunque su componente esté vacío.

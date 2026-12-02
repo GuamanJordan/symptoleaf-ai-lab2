@@ -14,7 +14,7 @@ pytestmark = pytest.mark.emulator
 
 
 def test_auth_token_firestore_connection_and_restrictive_bootstrap_rules():
-    settings = Settings(_env_file=None, app_env="test")
+    settings = Settings(_env_file=None, app_env="test", cursor_signing_key=None)
     assert settings.firebase_project_id == "demo-symptoleaf-g3"
     auth_host = settings.firebase_auth_emulator_host
     firestore_host = settings.firestore_emulator_host
