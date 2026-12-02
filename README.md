@@ -24,7 +24,9 @@ Consulta [inicio](docs/01-inicio/), [requisitos](docs/02-requisitos/), [modelado
 
 El [plan maestro](docs/proceso/avance1/README.md) reúne el alcance del CRUD FastAPI/Firestore, ambientes Firebase vinculados a ramas, instalación de herramientas, datos sintéticos y puntos de aprobación. Las guías de [GuamanJordan](docs/proceso/avance1/GuamanJordan.md), [DeniseRea](docs/proceso/avance1/DeniseRea.md) y [AMVMesias](docs/proceso/avance1/AMVMesias.md) detallan tareas, entregables y a quién esperar para aprobar cada aporte. Su publicación es documental; no ejecuta el plan técnico ni sustituye revisiones reales.
 
-El plan recibió aprobación G0 en el [PR #21](https://github.com/GuamanJordan/symptoleaf-ai-lab2/pull/21). El primer aporte técnico J1/J2 incluye [esqueleto e instalación](backend/README.md), [entornos](docs/proceso/ENTORNOS.md) y [contrato G1 para Denise](docs/proceso/avance1/CONTRATO_G1.md). Aún no implementa el CRUD ni crea proyectos cloud.
+El plan recibió aprobación G0 en el [PR #21](https://github.com/GuamanJordan/symptoleaf-ai-lab2/pull/21). En `main` ya están el CRUD de diagnósticos con autenticación, las reglas de Firestore, las semillas sintéticas y la verificación en GitHub Actions. El [README del backend](backend/README.md) describe la instalación y ejecución. `npm run verify` es el equivalente de verificación adoptado para el taller y Swagger está en `/docs`.
+
+La [matriz de entornos](docs/proceso/ENTORNOS.md) distingue lo que ya funciona con emuladores de los proyectos cloud, que siguen pendientes en el [issue #39](https://github.com/GuamanJordan/symptoleaf-ai-lab2/issues/39). Los [anexos del informe](docs/proceso/avance1/anexos/README.md) reúnen las pruebas y sus resultados.
 
 ## Flujo de trabajo
 
