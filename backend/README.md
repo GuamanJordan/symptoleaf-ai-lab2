@@ -94,3 +94,20 @@ gcloud firestore indexes composite list --project="$STAGING_PROJECT_ID" --databa
 ```
 
 Confirmar que figuren los dos índices en estado `READY`. Ejecutar en staging las consultas de un UID sintético con y sin filtro de estado, con un límite que produzca varias páginas. Verificar el desempate por ID cuando coincidan las fechas y que el recorrido excluya diagnósticos de otra cuenta. Guardar proyecto, commit y resultado de ambas consultas. [Referencia del comando](https://docs.cloud.google.com/sdk/gcloud/reference/firestore/indexes/composite/list)
+
+## Semillas sintéticas reproducibles (D5)
+
+El cargador idempotente [app/seeds](app/seeds/avance1.py) siembra las tres cuentas ficticias `A`, `B` y `C` (`@example.com`) definidas en [semillas_avance1.json](app/seeds/semillas_avance1.json), sus perfiles en `users/{uid}` y tres diagnósticos para `A` y tres para `B` (`C` permanece sin diagnósticos, con `is_synthetic=true` y `dataset_id="avance1-v1"`). Los UID y UUID de diagnóstico se derivan de forma reproducible por ambiente y proyecto.
+
+Las contraseñas privadas (`SEED_PASSWORD_A`, `SEED_PASSWORD_B`, `SEED_PASSWORD_C`) se leen desde variables de entorno o desde `.env.seeds` en la raíz (ignorado por Git y separado de `.env` para no introducir claves extra en `Settings`). Nunca se imprimen en salida ni en logs.
+
+Con emuladores en marcha (o apuntando a un ambiente cloud registrado tras G2/J3):
+
+```powershell
+$env:PYTHONPATH = "backend"
+.\.venv\Scripts\python.exe -m app.seeds --dry-run
+.\.venv\Scripts\python.exe -m app.seeds
+```
+
+Para `APP_ENV=prod`, el script rechaza cualquier ejecución que no incluya `--synthetic-mode`. Ante documentos existentes que difieran de la fixture, registra el conflicto y no sobrescribe datos.
+Si hay un conflicto de UID o correo en Auth, omite el perfil y los diagnósticos de esa cuenta y continúa con las demás. El reporte, incluido el de `--dry-run`, contabiliza esas omisiones en `profiles.skipped` y `diagnostics.skipped`.
