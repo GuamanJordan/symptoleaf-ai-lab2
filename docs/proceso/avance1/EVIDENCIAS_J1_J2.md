@@ -19,7 +19,7 @@
 
 Firebase CLI no estaba disponible en PATH; se instaló como herramienta local. No fue necesario instalar gcloud, Flutter ni Docker para J1/J2.
 
-La selección de Node 24 fue para los procesos de este proyecto. Las instrucciones generales requieren Node 24 LTS o 22 en PATH; el runtime portable usado por Codex no es una ruta que los compañeros deban reproducir.
+En J1/J2, las instrucciones admitían Node 24 LTS o 22 en PATH. El requisito vigente se indica en la [guía de instalación](../../../backend/README.md).
 
 ## Dependencias directas y compatibilidad
 

@@ -4,7 +4,7 @@ Backend FastAPI con configuración por ambiente, Firebase Emulator Suite y persi
 
 ## Instalar herramientas
 
-Requiere Python 3.12, Node 24 LTS (también se admite 22), npm 10 o superior, Java 21, Git y un IDE. La dependencia superstatic de Firebase CLI no admite Node 26; seleccionar Node 24 antes de ejecutar npm. `.nvmrc` documenta la versión mayor; si se utiliza un gestor compatible, ejecutar `nvm use 24`. No es obligatorio instalar un gestor de versiones.
+Requiere Python 3.12, Node 24 LTS desde 24.12.0, npm 10 o superior, Java 21, Git y un IDE. Las dependencias de Firebase usadas por las pruebas de reglas requieren como mínimo Node 24.12.0. Si usas nvm, ejecuta `nvm install` y `nvm use` desde la raíz para seleccionar el mínimo indicado en `.nvmrc`.
 
 Primero comprobar `python --version`, `node --version`, `npm --version`, `java -version`, `git --version` y `gh --version`. Buscar instalaciones existentes antes de instalar. Si falta Python, Node o Java, instalar la versión indicada desde su distribuidor oficial, preferiblemente para el usuario. Firebase CLI se instala localmente con npm, no requiere instalación global ni `firebase login` para los emuladores.
 
@@ -47,7 +47,7 @@ No hace falta crear `.env` para local: los valores predeterminados apuntan al pr
 - La inicialización del SDK ocurre en el lifespan de la aplicación y se libera al terminar. No descubre credenciales cloud en local/test.
 - El proceso sirve un solo ambiente; no ejecutar varias configuraciones Firebase distintas dentro del mismo proceso. Los procesos de CI/worktrees deben tener puertos separados si corren simultáneamente.
 
-`config/firestore.bootstrap.rules` deniega todas las operaciones del SDK cliente. Es únicamente un punto de arranque local; no desplegarlo en cloud. Denise entregará las reglas definitivas y sus índices en D3/D4 después de G1. No se incluyen índices ficticios, emisor de tokens ni semillas.
+`config/firestore.bootstrap.rules` fue el punto de arranque local inicial. Las reglas definitivas residen en [firestore.rules](../firestore.rules) y son las que carga [firebase.json](../firebase.json) en los emuladores.
 
 ## Qué verifica npm run verify
 
@@ -55,9 +55,10 @@ No hace falta crear `.env` para local: los valores predeterminados apuntan al pr
 2. Ruff sobre backend.
 3. pytest sin marca emulator: destinos, aislamiento, ciclo de vida y OpenAPI.
 4. Firebase CLI inicia Auth/Firestore con proyecto demo y ejecuta pytest marcado emulator.
-5. Una prueba crea una cuenta sintética transitoria en Auth Emulator, verifica su token, escribe/lee con Admin en Firestore Emulator y comprueba que una lectura cliente es denegada por las reglas restrictivas. Elimina solo esos datos locales y la CLI detiene los emuladores.
+5. Una prueba crea una cuenta sintética transitoria en Auth Emulator, verifica su token, escribe/lee con Admin en Firestore Emulator y comprueba que una lectura cliente es denegada por las reglas restrictivas sobre rutas no previstas. Elimina solo esos datos locales.
+6. La suite independiente de Security Rules (`npm run test:rules`, también ejecutada dentro de `npm run verify`) usa `@firebase/rules-unit-testing` y el SDK cliente de Firebase contra el emulador para verificar lecturas propias y ajenas de `users`, `diagnostics` y `diagnostics/{id}/chats`, rechazo de escrituras directas del cliente y rechazo de rutas desconocidas; al terminar, la CLI detiene los emuladores.
 
-La prueba de conexión no implementa el repositorio ni demuestra privacidad del futuro CRUD. Las Rules definitivas requerirán la suite SDK cliente de Denise. Los índices deberán verificarse además en staging durante J3/J5.
+Las pruebas de API con Firebase Admin y las de Rules con SDK cliente permanecen separadas, ya que Admin omite las Security Rules. Los índices deberán verificarse además en staging durante J3/J5.
 
 El script normaliza su entorno de prueba a IDs demo y elimina credenciales de servicio de sus procesos hijos; no ejecuta despliegues. Si falta una dependencia o un emulador no arranca, devuelve error. Los logs y las carpetas de herramientas no se versionan.
 

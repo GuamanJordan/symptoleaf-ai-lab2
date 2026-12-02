@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function diagnosticOwnedByCaller(diagnosticId) {
+      let diagnosticPath = /databases/$(database)/documents/diagnostics/$(diagnosticId);
+      return isSignedIn()
+        && exists(diagnosticPath)
+        && get(diagnosticPath).data.user_id == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow list, write: if false;
+    }
+
+    match /diagnostics/{diagnosticId} {
+      allow read: if isSignedIn()
+        && resource != null
+        && resource.data.user_id == request.auth.uid;
+      allow write: if false;
+
+      match /chats/{messageId} {
+        allow read: if diagnosticOwnedByCaller(diagnosticId);
+        allow write: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
