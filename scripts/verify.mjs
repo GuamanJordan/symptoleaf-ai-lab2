@@ -5,8 +5,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-if (![22, 24].includes(Number(process.versions.node.split('.')[0]))) {
-  console.error('Usa Node 24 LTS (o 22), compatible con las dependencias de Firebase CLI.');
+const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number);
+if (nodeMajor !== 24 || nodeMinor < 12) {
+  console.error('Usa Node 24 LTS desde 24.12.0, el mínimo de las dependencias de Firebase.');
   process.exit(1);
 }
 const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
@@ -31,7 +32,7 @@ run(python, ['-m', 'ruff', 'check', 'backend']);
 run(python, ['-m', 'pytest', '-c', 'backend/pyproject.toml', 'backend/tests', '-m', 'not emulator']);
 if (!process.argv.includes('--unit')) {
   const firebase = join(root, 'node_modules/firebase-tools/lib/bin/firebase.js');
-  const tests = `"${python}" -m pytest -c backend/pyproject.toml backend/tests -m emulator`;
+  const tests = `"${python}" -m pytest -c backend/pyproject.toml backend/tests -m emulator && "${process.execPath}" --test tests/rules/firestore.rules.test.mjs`;
   run(process.execPath, [firebase, 'emulators:exec', '--only', 'auth,firestore',
     '--project', 'demo-symptoleaf-g3', tests]);
 }

@@ -1,0 +1,80 @@
+{
+  "dataset_id": "avance1-v1",
+  "schema_version": 1,
+  "accounts": [
+    {
+      "key": "A",
+      "email": "agricultor.a@example.com",
+      "display_name": "Productor Sintético A",
+      "diagnostics": [
+        {
+          "key": "a-1",
+          "plant_name": "Tomate",
+          "disease_name": "Saludable",
+          "confidence": 0.94,
+          "treatment": "Sin intervención requerida; mantener riego regular y monitoreo semanal.",
+          "image_url": null,
+          "created_at": "2026-12-01T10:00:00Z"
+        },
+        {
+          "key": "a-2",
+          "plant_name": "Papa",
+          "disease_name": "Tizón tardío",
+          "confidence": 0.86,
+          "treatment": "Retirar hojas muy afectadas y mejorar ventilación del cultivo (dato sintético).",
+          "image_url": null,
+          "created_at": "2026-12-01T10:01:00Z"
+        },
+        {
+          "key": "a-3",
+          "plant_name": "Manzana",
+          "disease_name": "Sarna del manzano",
+          "confidence": 0.81,
+          "treatment": "Recoger hojas caídas y evitar humedad prolongada sobre el follaje (dato sintético).",
+          "image_url": null,
+          "created_at": "2026-12-01T10:02:00Z"
+        }
+      ]
+    },
+    {
+      "key": "B",
+      "email": "agricultor.b@example.com",
+      "display_name": "Productor Sintético B",
+      "diagnostics": [
+        {
+          "key": "b-1",
+          "plant_name": "Tomate",
+          "disease_name": "Mancha bacteriana",
+          "confidence": 0.83,
+          "treatment": "Evitar riego por aspersión y desinfectar herramientas de poda (dato sintético).",
+          "image_url": null,
+          "created_at": "2026-12-01T10:03:00Z"
+        },
+        {
+          "key": "b-2",
+          "plant_name": "Papa",
+          "disease_name": "Tizón temprano",
+          "confidence": 0.79,
+          "treatment": "Aplicar rotación de cultivo y retirar follaje senescente (dato sintético).",
+          "image_url": null,
+          "created_at": "2026-12-01T10:04:00Z"
+        },
+        {
+          "key": "b-3",
+          "plant_name": "Manzana",
+          "disease_name": "Saludable",
+          "confidence": 0.96,
+          "treatment": null,
+          "image_url": null,
+          "created_at": "2026-12-01T10:05:00Z"
+        }
+      ]
+    },
+    {
+      "key": "C",
+      "email": "agricultor.c@example.com",
+      "display_name": "Productor Sintético C",
+      "diagnostics": []
+    }
+  ]
+}

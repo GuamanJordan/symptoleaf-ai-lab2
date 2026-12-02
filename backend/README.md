@@ -4,7 +4,7 @@ Backend FastAPI con configuración por ambiente y CRUD de diagnósticos en Fires
 
 ## Instalar herramientas
 
-Requiere Python 3.12, Node 24 LTS (también se admite 22), npm 10 o superior, Java 21, Git y un IDE. La dependencia superstatic de Firebase CLI no admite Node 26; seleccionar Node 24 antes de ejecutar npm. `.nvmrc` documenta la versión mayor; si se utiliza un gestor compatible, ejecutar `nvm use 24`. No es obligatorio instalar un gestor de versiones.
+Requiere Python 3.12, Node 24 LTS desde 24.12.0, npm 10 o superior, Java 21, Git y un IDE. Las dependencias de Firebase usadas por las pruebas de reglas requieren como mínimo Node 24.12.0. Si usas nvm, ejecuta `nvm install` y `nvm use` desde la raíz para seleccionar el mínimo indicado en `.nvmrc`.
 
 Primero comprobar `python --version`, `node --version`, `npm --version`, `java -version`, `git --version` y `gh --version`. Buscar instalaciones existentes antes de instalar. Si falta Python, Node o Java, instalar la versión indicada desde su distribuidor oficial, preferiblemente para el usuario. Firebase CLI se instala localmente con npm, no requiere instalación global ni `firebase login` para los emuladores.
 
@@ -52,7 +52,7 @@ Para probar desde Swagger, autorizar con un ID token del Auth Emulator. El alta 
 - La inicialización del SDK ocurre en el lifespan de la aplicación y se libera al terminar. No descubre credenciales cloud en local/test.
 - El proceso sirve un solo ambiente; no ejecutar varias configuraciones Firebase distintas dentro del mismo proceso. Los procesos de CI/worktrees deben tener puertos separados si corren simultáneamente.
 
-`config/firestore.bootstrap.rules` deniega las operaciones del SDK cliente en el entorno local. La API usa Admin SDK y verifica el propietario. El despliegue de las reglas definitivas corresponde a D4 y a la fase de ambientes.
+Las reglas D4 residen en [firestore.rules](../firestore.rules) y [firebase.json](../firebase.json) las carga en los emuladores. La API usa Admin SDK y verifica el propietario en su propia capa de servicio. El despliegue de las reglas corresponde a la fase de ambientes.
 
 ## Qué verifica npm run verify
 
@@ -60,11 +60,11 @@ Para probar desde Swagger, autorizar con un ID token del Auth Emulator. El alta 
 2. Ruff sobre backend.
 3. pytest sin marca emulator: destinos, aislamiento, ciclo de vida y OpenAPI.
 4. Firebase CLI inicia Auth/Firestore con proyecto demo y ejecuta pytest marcado emulator.
-5. Una prueba crea una cuenta sintética transitoria en Auth Emulator, verifica su token, escribe/lee con Admin en Firestore Emulator y comprueba que una lectura cliente es denegada por las reglas restrictivas. Elimina solo esos datos locales y la CLI detiene los emuladores.
-
+5. Una prueba crea una cuenta sintética transitoria en Auth Emulator, verifica su token, escribe/lee con Admin en Firestore Emulator y comprueba que una lectura cliente es denegada por las reglas restrictivas sobre rutas no previstas. Elimina solo esos datos locales.
 6. Las pruebas del CRUD usan tokens reales de Auth Emulator y el repositorio Firestore. Verifican perfiles, aislamiento entre usuarios, paginación firmada y dos bajas simultáneas con respuestas 200 y 409.
+7. La suite independiente de Security Rules (`npm run test:rules`, también ejecutada dentro de `npm run verify`) usa `@firebase/rules-unit-testing` y el SDK cliente de Firebase contra el emulador para verificar lecturas propias y ajenas de `users`, `diagnostics` y `diagnostics/{id}/chats`, rechazo de escrituras directas del cliente y rechazo de rutas desconocidas. Al terminar, la CLI detiene los emuladores.
 
-Las Rules definitivas requieren la suite SDK cliente de D4. Los índices se comprobarán además en staging durante J3/J5.
+Las pruebas de API con Firebase Admin y las de Rules con SDK cliente permanecen separadas, ya que Admin omite las Security Rules. Los índices deberán verificarse además en staging durante J3/J5.
 
 El script normaliza su entorno de prueba a IDs demo y elimina credenciales de servicio de sus procesos hijos; no ejecuta despliegues. Si falta una dependencia o un emulador no arranca, devuelve error. Los logs y las carpetas de herramientas no se versionan.
 
@@ -96,3 +96,20 @@ gcloud firestore indexes composite list --project="$STAGING_PROJECT_ID" --databa
 ```
 
 Confirmar que figuren los dos índices en estado `READY`. Ejecutar en staging las consultas de un UID sintético con y sin filtro de estado, con un límite que produzca varias páginas. Verificar el desempate por ID cuando coincidan las fechas y que el recorrido excluya diagnósticos de otra cuenta. Guardar proyecto, commit y resultado de ambas consultas. [Referencia del comando](https://docs.cloud.google.com/sdk/gcloud/reference/firestore/indexes/composite/list)
+
+## Semillas sintéticas reproducibles (D5)
+
+El cargador idempotente [app/seeds](app/seeds/avance1.py) siembra las tres cuentas ficticias `A`, `B` y `C` (`@example.com`) definidas en [semillas_avance1.json](app/seeds/semillas_avance1.json), sus perfiles en `users/{uid}` y tres diagnósticos para `A` y tres para `B` (`C` permanece sin diagnósticos, con `is_synthetic=true` y `dataset_id="avance1-v1"`). Los UID y UUID de diagnóstico se derivan de forma reproducible por ambiente y proyecto.
+
+Las contraseñas privadas (`SEED_PASSWORD_A`, `SEED_PASSWORD_B`, `SEED_PASSWORD_C`) se leen desde variables de entorno o desde `.env.seeds` en la raíz (ignorado por Git y separado de `.env` para no introducir claves extra en `Settings`). Nunca se imprimen en salida ni en logs.
+
+Con emuladores en marcha (o apuntando a un ambiente cloud registrado tras G2/J3):
+
+```powershell
+$env:PYTHONPATH = "backend"
+.\.venv\Scripts\python.exe -m app.seeds --dry-run
+.\.venv\Scripts\python.exe -m app.seeds
+```
+
+Para `APP_ENV=prod`, el script rechaza cualquier ejecución que no incluya `--synthetic-mode`. Ante documentos existentes que difieran de la fixture, registra el conflicto y no sobrescribe datos.
+Si hay un conflicto de UID o correo en Auth, omite el perfil y los diagnósticos de esa cuenta y continúa con las demás. El reporte, incluido el de `--dry-run`, contabiliza esas omisiones en `profiles.skipped` y `diagnostics.skipped`.
