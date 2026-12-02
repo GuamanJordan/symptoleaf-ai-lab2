@@ -68,6 +68,8 @@ Las pruebas de API con Firebase Admin y las de Rules con SDK cliente permanecen 
 
 El script normaliza su entorno de prueba a IDs demo y elimina credenciales de servicio de sus procesos hijos; no ejecuta despliegues. Si falta una dependencia o un emulador no arranca, devuelve error. Los logs y las carpetas de herramientas no se versionan.
 
+GitHub Actions ejecuta este mismo comando en los PR y los pushes a `main`, `develop` y `staging`. La tarea «Backend y reglas en emuladores» usa un proyecto demo y ejecuta las pruebas sin credenciales cloud.
+
 ## Dependencias fijadas
 
 `requirements.in` y `requirements-dev.in` contienen dependencias directas. Sus `.txt`, generados con pip-tools, fijan también las transitivas. `package-lock.json` fija las herramientas Node. Usar `npm ci` y los `.txt` desde un clon limpio; no instalar versiones `latest` durante la revisión.
