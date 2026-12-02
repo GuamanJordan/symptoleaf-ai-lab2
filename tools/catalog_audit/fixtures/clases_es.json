@@ -1,0 +1,12 @@
+{
+  "Tomato___healthy": {
+    "plant": "Tomate",
+    "disease": "Saludable",
+    "is_healthy": true
+  },
+  "Tomato___Early_blight": {
+    "plant": "Tomate",
+    "disease": "Tizón temprano",
+    "is_healthy": false
+  }
+}
