@@ -15,7 +15,7 @@ invalidar_aprobaciones_anteriores: true
 
 Fuente: [reglas de la rama main](https://github.com/GuamanJordan/symptoleaf-ai-lab2/settings/branches), visibles para quien tenga acceso a la configuración. En el [PR #30](https://github.com/GuamanJordan/symptoleaf-ai-lab2/pull/30#issuecomment-7332979891) consta la resolución de los conflictos en `.env.example` y `backend/README.md` en el [commit `49de603`](https://github.com/GuamanJordan/symptoleaf-ai-lab2/commit/49de6036a8cd6a6ffddce096aa356fd584d26976). Quedan pendientes las capturas de la configuración de main y de la herramienta de tres paneles del IDE.
 
-**Interpretación:** la protección exige revisión por otro integrante antes de integrar. El historial del PR permite auditar los cambios de la resolución, pero no acredita qué interfaz se utilizó.
+La protección de `main` exige que otra persona revise los cambios antes de integrarlos. En el PR se puede seguir cómo se resolvieron los conflictos. Falta la captura para mostrar qué herramienta del IDE se utilizó.
 
 ## Anexo B
 
@@ -25,7 +25,7 @@ La [ejecución de GitHub Actions en main](https://github.com/GuamanJordan/sympto
 
 La consulta local `python -m pip show fastapi starlette` informó **FastAPI 0.165.0** como dependencia directa y **Starlette 1.10.0** como dependencia de FastAPI.
 
-**Interpretación:** repetir la suite con versiones fijadas permite comparar el resultado de una rama con el de main. Un cambio en FastAPI también puede afectar la versión instalada de Starlette.
+La ejecución en GitHub sirve de referencia para comparar lo que pasa en una rama con lo que ya funciona en `main`. La relación entre FastAPI y Starlette explica por qué conviene revisar ambas versiones al actualizar FastAPI.
 
 ## Anexo C
 
@@ -33,7 +33,7 @@ La consulta local `python -m pip show fastapi starlette` informó **FastAPI 0.16
 
 ![Rutas de diagnósticos en Swagger UI](swagger-endpoints.png)
 
-**Interpretación:** las rutas separan el alta, listado, consulta, actualización y baja lógica. El contrato permite probar cada operación por separado.
+La captura muestra las rutas agrupadas en Swagger. Así se puede elegir una operación y probarla por separado, desde el alta hasta la baja lógica.
 
 | Caso ejecutado en Swagger | Esperado | Obtenido | Evidencia |
 |---|---:|---:|---|
@@ -42,7 +42,7 @@ La consulta local `python -m pip show fastapi starlette` informó **FastAPI 0.16
 | Consulta por UUID inexistente | 404 | 404 | [Respuesta de recurso inexistente](swagger-404.png) |
 | Segunda baja del mismo diagnóstico | 409 | 409 | [Respuesta de conflicto](swagger-409.png) |
 
-**Interpretación:** la coincidencia permite al cliente distinguir una creación exitosa, una entrada inválida, un recurso ausente y una transición de estado rechazada. Las [pruebas HTTP con emuladores](https://github.com/GuamanJordan/symptoleaf-ai-lab2/blob/89cfa3aa7148e18e31893de530db0f473d792a80/backend/tests/test_diagnostic_api_emulator.py) complementan las capturas con autenticación, aislamiento entre cuentas, paginación y baja concurrente.
+La tabla muestra que cada caso devolvió el código previsto. Con esos códigos el cliente puede confirmar el alta, señalar qué entrada debe corregirse o avisar que el diagnóstico falta o ya está dado de baja. Las [pruebas HTTP con emuladores](https://github.com/GuamanJordan/symptoleaf-ai-lab2/blob/89cfa3aa7148e18e31893de530db0f473d792a80/backend/tests/test_diagnostic_api_emulator.py) también cubren autenticación, aislamiento entre cuentas, paginación y baja concurrente.
 
 ## Anexo D
 
@@ -50,7 +50,7 @@ La consulta local `python -m pip show fastapi starlette` informó **FastAPI 0.16
 
 En Auth y Firestore Emulator (proyecto `demo-symptoleaf-g3`), la carga de `avance1-v1` creó **3 cuentas, 3 perfiles y 6 diagnósticos**, con 0 conflictos. El conjunto asigna tres diagnósticos a A, tres a B y ninguno a C. La suite comprueba idempotencia, omisión tras conflictos en Auth y aislamiento entre cuentas. El [registro de ambientes](https://github.com/GuamanJordan/symptoleaf-ai-lab2/blob/89cfa3aa7148e18e31893de530db0f473d792a80/config/firebase-projects.json) todavía no tiene IDs para dev, staging y prod. El [issue #39](https://github.com/GuamanJordan/symptoleaf-ai-lab2/issues/39) da seguimiento a su configuración y a la validación de índices cloud.
 
-**Interpretación:** las semillas permiten repetir la demostración local y comprobar aislamiento de usuarios. La prueba no acredita la separación entre proyectos cloud ni el estado de sus índices.
+Las semillas dejan el mismo punto de partida para repetir la demostración y comprobar que cada cuenta ve sus propios registros. En staging queda por verificar la separación entre proyectos y el estado de los índices.
 
 ## Anexo E
 
@@ -64,4 +64,4 @@ En Auth y Firestore Emulator (proyecto `demo-symptoleaf-g3`), la carga de `avanc
 | [PR #35: semillas](https://github.com/GuamanJordan/symptoleaf-ai-lab2/pull/35) | DeniseRea | GuamanJordan | `7c8a637` |
 | [PR #38: integración continua](https://github.com/GuamanJordan/symptoleaf-ai-lab2/pull/38) | GuamanJordan | DeniseRea | `89cfa3a` |
 
-**Interpretación:** cada fusión técnica tiene una revisión cruzada que puede comprobarse en GitHub. El [issue #36](https://github.com/GuamanJordan/symptoleaf-ai-lab2/issues/36) registra la tarea de Mesías como asignada, sin acreditarla como entregada.
+La tabla permite seguir cada aporte desde su autor hasta la revisión y el commit que entró en `main`. El [issue #36](https://github.com/GuamanJordan/symptoleaf-ai-lab2/issues/36) registra la tarea de Mesías como asignada.
