@@ -2,7 +2,7 @@
 
 **Grupo 3 · Construcción y Evolución de Software · NRC 36848**
 
-**Versión:** 1.1 · **Fecha:** 30 de noviembre de 2026 · **Estado:** plan aprobado G0 en PR #21; preparación J1/J2 para revisión G1.
+**Versión:** 1.2 · **Estado:** plan aprobado en el PR #21. CRUD, reglas, semillas y CI integrados en `main`.
 
 Este directorio contiene el contenido completo preparado para el documento de planificación y las instrucciones individuales del equipo. Es documentación versionada, no evidencia de implementación. Su publicación no autoriza a dar por creados ambientes, bases, pruebas o aprobaciones.
 
@@ -14,7 +14,7 @@ Este directorio contiene el contenido completo preparado para el documento de pl
 
 El plan se aprobó y fusionó en el [PR #21](https://github.com/GuamanJordan/symptoleaf-ai-lab2/pull/21). Jordan autorizó después iniciar J1/J2. La [configuración y contrato G1](CONTRATO_G1.md) y sus [evidencias](EVIDENCIAS_J1_J2.md) se entregan para revisión de Denise. Aprobar la planificación no equivale a aprobar cambios posteriores de código.
 
-Los pasos siguientes definen el trabajo del avance. J1/J2 incluyen ahora instalación local de dependencias, esqueleto, configuración y emuladores. No se han creado proyectos cloud, cargado semillas del producto ni implementado el CRUD. Cada integración sigue su aprobación específica.
+Los pasos siguientes conservan el plan de trabajo. El esqueleto, la API autenticada, las reglas y las semillas ya funcionan en emuladores y están cubiertos por CI. Los tres proyectos cloud y los despliegues siguen pendientes. La sección de estado resume los PR integrados y remite a sus evidencias.
 
 ### Fuentes y prioridad
 
@@ -333,9 +333,9 @@ La reflexión sobre PostgreSQL explicará que Firestore no cambia a SQL mediante
 
 Terminado: código en main que pasa desde clon limpio, Swagger comprobado, DECISIONES/ENTORNOS completos, variables sin secretos, tres proyectos aislados con datos sintéticos, reglas/índices verificados, commits y PR revisados de los tres integrantes, y PDF de seis páginas aprobado por Denise. No se inventarán capturas, aprobaciones ni resultados.
 
-## 12. Estado inicial y mantenimiento
+## 12. Estado de implementación y mantenimiento
 
-La publicación original de este directorio fue documental. J1/J2 están implementados en rama para revisión G1; J3–J6 y los aportes técnicos de los otros integrantes no se dan por terminados. Los cambios de alcance o contrato se revisan en un nuevo PR y se actualizan primero aquí y luego en las guías afectadas.
+En `main` están el esqueleto (PR #25), modelo y DTO (#27), API autenticada y CRUD (#30), repositorio e índices (#31), reglas (#34), semillas (#35) y CI (#38). La verificación reproducible pasó en Auth y Firestore Emulator. Los [anexos](anexos/README.md) registran los casos de Swagger, las revisiones y las evidencias disponibles para el informe. El [issue #39](https://github.com/GuamanJordan/symptoleaf-ai-lab2/issues/39) sigue abierto para registrar los proyectos de Firebase, comprobar índices y planificar las promociones cloud.
 
 La solicitud inicial de Google Docs se sustituyó por Markdown a petición de Jordan, después de que Drive rechazara crear el documento por cuota de almacenamiento. No existe un Google Doc nuevo asociado a esta versión.
 
